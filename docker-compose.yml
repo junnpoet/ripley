@@ -2,7 +2,7 @@ services:
   mysql-oltp:
     image: mysql:8.0
     container_name: ripley-mysql-oltp
-    restart: unless-stopped
+    restart: "no"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-ripley_oltp}
