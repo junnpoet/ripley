@@ -128,14 +128,11 @@ Modela la localización geográfica e infraestructura de los locales comerciales
 | `id_tienda` | INT | **PK** | Clave sustituta de la sucursal |
 | `codigo_tienda` | VARCHAR(10) | | Clave natural ERP (ej. `RIP-JOK`, `RIP-SMI`) |
 | `nombre_tienda` | VARCHAR(100) | | *Ripley Jockey Plaza*, *Ripley San Miguel* |
-| `formato_tienda` | VARCHAR(50) | | *Tienda por Departamentos*, *Express*, *Maxi* |
-| `centro_comercial`| VARCHAR(100) | | Mall donde opera o tienda puerta a calle |
-| `departamento` | VARCHAR(50) | | *Lima*, *Arequipa*, *La Libertad* |
-| `provincia` | VARCHAR(50) | | *Lima*, *Arequipa*, *Trujillo* |
-| `distrito` | VARCHAR(50) | | *Surco*, *San Miguel*, *Cayma* |
+| `departamento` | VARCHAR(50) | | *Lima*, *Arequipa* |
+| `provincia` | VARCHAR(50) | | *Lima*, *Arequipa* |
+| `distrito` | VARCHAR(50) | | *Santiago de Surco*, *San Miguel*, *Cayma* |
 | `aforo_maximo` | INT | | Capacidad máxima legal de personas |
 | `superficie_m2` | DECIMAL(10,2)| | Área comercial total en m² |
-| `total_cajas_instaladas` | INT | | Número total de puestos de cobro físicos |
 
 ---
 
@@ -146,56 +143,53 @@ Estructura los artículos comercializados y permite evaluar rotaciones por horar
 | Atributo | Tipo de Dato | Clave | Descripción / Ejemplo |
 | :--- | :--- | :---: | :--- |
 | `id_producto` | INT | **PK** | Clave sustituta del producto |
-| `sku` | VARCHAR(30) | | Código SKU de inventario / código de barras |
-| `nombre_producto` | VARCHAR(150) | | Descripción del artículo |
-| `marca` | VARCHAR(60) | | *Marquis*, *Index*, *Samsung*, *LG* |
-| `marca_propia` | BOOLEAN | | `TRUE` si es marca de Ripley (*Marquis*, *Index*, *Barbados*) |
-| `categoria` | VARCHAR(60) | | *Moda Mujer*, *Electrohogar*, *Tecnología*, *Calzado* |
-| `subcategoria` | VARCHAR(60) | | *Smartphones*, *Casacas*, *Televisores*, *Perfumes* |
-| `departamento_comercial`| VARCHAR(60) | | *Blandas* (Vestuario) / *Duras* (Electro/Deco) |
+| `sku` | VARCHAR(30) | | Código SKU de inventario |
+| `nombre_producto` | VARCHAR(200) | | Descripción del artículo |
+| `nombre_marca` | VARCHAR(100) | | *Marquis*, *Index*, *Samsung*, *LG* |
+| `es_marca_propia` | BOOLEAN | | `TRUE` si es marca propia de Ripley |
+| `nombre_categoria` | VARCHAR(100) | | *Moda Mujer*, *Electrohogar*, *Tecnología*, *Calzado* |
+| `nombre_subcategoria` | VARCHAR(100) | | *Smartphones*, *Casacas*, *Televisores*, *Perfumes* |
+| `departamento_comercial`| VARCHAR(100) | | Línea comercial (*Moda Mujer*, *Tecnología*, *Deco/Hogar*) |
 | `precio_lista` | DECIMAL(10,2)| | Precio regular de catálogo |
 
 ---
 
 ### 5. Dimensión Caja / Punto de Venta (`DIM_CAJA`)
 Identifica el terminal físico o automatizado donde se realiza el cobro.
-* **Jerarquía:** Tienda → Piso/Nivel → Zona de Cajas → Terminal de Caja
+* **Jerarquía:** Tienda → Piso/Nivel → Terminal de Caja
 
 | Atributo | Tipo de Dato | Clave | Descripción / Ejemplo |
 | :--- | :--- | :---: | :--- |
 | `id_caja` | INT | **PK** | Clave sustituta del terminal |
-| `codigo_caja` | VARCHAR(20) | | Código de terminal POS (ej. `POS-P1-04`) |
-| `numero_piso` | TINYINT | | Nivel/Piso en tienda (1, 2, 3, etc.) |
-| `zona_caja` | VARCHAR(50) | | *Cajas Centrales*, *Caja Electro*, *Caja Perfumería* |
-| `tipo_caja` | VARCHAR(30) | | *Tradicional Asistida*, *Self-Checkout (Autoatención)* |
-| `estado_caja` | VARCHAR(20) | | *Operativa*, *En Mantenimiento*, *Inactiva* |
+| `numero_caja` | INT | | Número correlativo de caja por sede (`1, 2, 3, 4`) |
+| `numero_piso` | TINYINT | | Nivel/Piso en tienda (`1, 2, 3`) |
+| `tipo_caja` | VARCHAR(30) | | *Tradicional*, *Self-Checkout* |
+| `estado_caja` | VARCHAR(20) | | *Operativa*, *Inactiva* |
 
 ---
 
 ### 6. Dimensión Personal / Cajero (`DIM_PERSONAL`)
-Permite evaluar el rendimiento por cajero y planificar turnos y refuerzos.
+Permite evaluar el rendimiento por cajero y planificar refuerzos.
 
 | Atributo | Tipo de Dato | Clave | Descripción / Ejemplo |
 | :--- | :--- | :---: | :--- |
 | `id_empleado` | INT | **PK** | Clave sustituta del colaborador |
-| `codigo_empleado` | VARCHAR(20) | | Código de planilla (ej. `EMP-88231`) |
-| `nombre_completo` | VARCHAR(120) | | Nombres y apellidos |
-| `cargo` | VARCHAR(50) | | *Cajero Principal*, *Cajero Volante*, *Supervisor* |
-| `turno_programado` | VARCHAR(30) | | *Mañana*, *Tarde*, *Refuerzo Hora Pico* |
-| `tipo_contrato` | VARCHAR(30) | | *Full-Time*, *Part-Time* |
+| `dni` | VARCHAR(15) | | Documento Nacional de Identidad (clave natural) |
+| `nombre_completo` | VARCHAR(200) | | Nombres y apellidos combinados |
+| `cargo` | VARCHAR(50) | | *Cajero Principal*, *Cajero Volante*, *Supervisor de Cajas* |
+| `fecha_ingreso` | DATE | | Fecha de incorporación para análisis de experiencia |
 
 ---
 
-### 7. Dimensión Medio de Pago (`DIM_MEDIO_PAGO`)
+### 7. Dimensión Método de Pago (`DIM_METODO_PAGO`)
 Evalúa los métodos de cobro y su influencia en la velocidad de atención.
 
 | Atributo | Tipo de Dato | Clave | Descripción / Ejemplo |
 | :--- | :--- | :---: | :--- |
-| `id_medio_pago` | INT | **PK** | Clave sustituta del medio de pago |
-| `tipo_medio_pago` | VARCHAR(50) | | *Tarjeta Ripley*, *Débito*, *Crédito Externo*, *Efectivo*, *Yape/Plin* |
-| `canal_pago` | VARCHAR(30) | | *POS Físico*, *Contactless*, *QR*, *Efectivo* |
-| `es_tarjeta_ripley`| BOOLEAN | | `TRUE` si utiliza crédito Banco Ripley |
-| `emisor_financiero`| VARCHAR(50) | | *Banco Ripley*, *Visa*, *Mastercard*, *BCP* |
+| `id_metodo_pago` | INT | **PK** | Clave sustituta del método de pago |
+| `codigo_metodo` | VARCHAR(20) | | *TARJ_RIPLEY*, *TARJ_DEBITO*, *EFECTIVO*, *BILLETERA_DIGITAL* |
+| `tipo_metodo_pago` | VARCHAR(100) | | *Tarjeta Ripley Clásica / Mastercard*, *Efectivo Nuevos Soles*, *Yape/Plin* |
+| `aplica_comision` | BOOLEAN | | `TRUE` si genera comisión financiera por pasarela |
 
 ---
 
@@ -205,11 +199,11 @@ Permite segmentar las transacciones según fidelidad y perfil del comprador.
 | Atributo | Tipo de Dato | Clave | Descripción / Ejemplo |
 | :--- | :--- | :---: | :--- |
 | `id_cliente` | INT | **PK** | Clave sustituta del cliente |
-| `codigo_cliente` | VARCHAR(30) | | Hash del DNI / Código Ripley Puntos Go |
-| `tipo_cliente` | VARCHAR(30) | | *Cliente Tarjeta Ripley*, *Socio Puntos*, *Ocasional* |
-| `segmento_fidelidad`| VARCHAR(30) | | *Silver*, *Gold*, *Black*, *Sin Fidelizar* |
-| `rango_edad` | VARCHAR(20) | | *18-25*, *26-35*, *36-50*, *50+* |
-| `genero` | VARCHAR(15) | | *Femenino*, *Masculino*, *No Especificado* |
+| `numero_documento` | VARCHAR(20) | | DNI / RUC / CE del cliente (clave natural) |
+| `nombre_completo` | VARCHAR(200) | | Nombres y apellidos combinados |
+| `tipo_cliente` | VARCHAR(50) | | *Regular*, *Tarjeta Ripley*, *Colaborador* |
+| `es_titular_tarjeta_ripley` | BOOLEAN | | `TRUE` si posee Tarjeta Ripley activa |
+| `puntos_validados` | INT | | Saldo de puntos validado tras regla de negocio |
 
 ---
 
@@ -222,26 +216,22 @@ Almacena el detalle de las transacciones comerciales y el desempeño del servici
 
 | Columna / Medida | Tipo de Dato | Rol Dimensional | Tipo de Métrica | Descripción / Utilidad |
 | :--- | :--- | :---: | :---: | :--- |
-| `id_hecho_venta` | BIGINT | **PK** | - | Identificador único de fila |
 | `id_fecha` | INT | **FK** | - | Conexión con `DIM_FECHA` |
 | `id_hora` | INT | **FK** | - | Conexión con `DIM_HORA` |
 | `id_tienda` | INT | **FK** | - | Conexión con `DIM_TIENDA` |
 | `id_producto` | INT | **FK** | - | Conexión con `DIM_PRODUCTO` |
 | `id_caja` | INT | **FK** | - | Conexión con `DIM_CAJA` |
 | `id_empleado` | INT | **FK** | - | Conexión con `DIM_PERSONAL` |
-| `id_medio_pago` | INT | **FK** | - | Conexión con `DIM_MEDIO_PAGO` |
+| `id_metodo_pago` | INT | **FK** | - | Conexión con `DIM_METODO_PAGO` |
 | `id_cliente` | INT | **FK** | - | Conexión con `DIM_CLIENTE` |
-| `numero_ticket` | VARCHAR(30) | **Degenerada** | - | Código de boleta/factura (permite agrupar transacciones) |
+| `numero_ticket` | BIGINT | **Degenerada** | - | Identificador único de comprobante (`id_comprobante`) para `DISTINCTCOUNT` |
 | `cantidad_unidades` | INT | **Métrica** | Aditiva | Unidades de producto vendidas |
 | `precio_unitario_venta` | DECIMAL(10,2) | **Métrica** | No aditiva | Precio cobrado por unidad |
-| `monto_descuento` | DECIMAL(10,2) | **Métrica** | Aditiva | Rebaja aplicada a la línea |
-| `subtotal_neto` | DECIMAL(10,2) | **Métrica** | Aditiva | Base imponible |
-| `monto_igv` | DECIMAL(10,2) | **Métrica** | Aditiva | Impuesto IGV (18%) |
-| `monto_total_venta` | DECIMAL(10,2) | **Métrica** | Aditiva | Total facturado de la línea |
-| `costo_total_linea` | DECIMAL(10,2) | **Métrica** | Aditiva | Costo de adquisición de las unidades |
-| `margen_bruto` | DECIMAL(10,2) | **Métrica** | Aditiva | `monto_total_venta - costo_total_linea` |
-| `tiempo_espera_cola_seg` | INT | **Métrica** | Semiaditiva | Tiempo en segundos de espera del cliente antes de ser atendido |
-| `tiempo_atencion_caja_seg`| INT | **Métrica** | Semiaditiva | Tiempo en segundos de escaneo y pago en caja |
+| `costo_unitario_historico` | DECIMAL(10,2) | **Métrica** | No aditiva | Costo unitario registrado al momento de la venta |
+| `descuento_unitario` | DECIMAL(10,2) | **Métrica** | No aditiva | Descuento unitario aplicado |
+| `monto_total_venta` | DECIMAL(10,2) | **Métrica** | Aditiva | Total facturado de la línea (`subtotal_linea`) |
+| `margen_bruto` | DECIMAL(10,2) | **Métrica** | Aditiva | `subtotal_linea - (costo_unitario_historico * cantidad_unidades)` |
+| `tiempo_atencion_caja_seg`| INT | **Métrica** | Semiaditiva | Tiempo en segundos de atención en caja (acotado $\le 900$s) |
 
 ---
 
@@ -250,15 +240,12 @@ Almacena el flujo de visitantes y estado de la capacidad de la tienda:
 
 | Columna / Medida | Tipo de Dato | Rol Dimensional | Tipo de Métrica | Descripción / Utilidad |
 | :--- | :--- | :---: | :---: | :--- |
-| `id_hecho_afluencia` | BIGINT | **PK** | - | Identificador único de fila |
 | `id_fecha` | INT | **FK** | - | Conexión con `DIM_FECHA` |
 | `id_hora` | INT | **FK** | - | Conexión con `DIM_HORA` |
 | `id_tienda` | INT | **FK** | - | Conexión con `DIM_TIENDA` |
-| `cantidad_personas_ingreso` | INT | **Métrica** | Aditiva | Total de personas ingresadas por sensores en la hora |
-| `cantidad_personas_salida` | INT | **Métrica** | Aditiva | Total de personas que salieron en la hora |
-| `aforo_promedio_ocupado` | INT | **Métrica** | Semiaditiva | Promedio de personas dentro del local simultáneamente |
-| `porcentaje_saturacion_aforo`| DECIMAL(5,2) | **Métrica** | No aditiva | `(aforo_promedio_ocupado / aforo_maximo) * 100` |
-| `cajas_activas_operando` | INT | **Métrica** | Semiaditiva | Cantidad de cajas operativas abiertas en la franja |
+| `cantidad_personas_ingreso` | INT | **Métrica** | Aditiva | Total de personas ingresadas por sensores |
+| `cantidad_personas_salida` | INT | **Métrica** | Aditiva | Total de personas que salieron |
+| `aforo_promedio_ocupado` | INT | **Métrica** | Semiaditiva | Aforo instantáneo medido en la lectura IoT |
 
 ---
 
@@ -270,8 +257,8 @@ El diseño de hechos responde de forma directa a cada componente solicitado en `
 | **Heatmap de Ventas** | Ingresos por día y hora | `FACT_VENTAS`, `DIM_FECHA`, `DIM_HORA` | `SUM(monto_total_venta)` agrupado por `nombre_dia` y `hora_entera`. |
 | **Gráfico de Líneas Cruzado** | Afluencia vs. Transacciones | `FACT_AFLUENCIA_TIENDA`, `FACT_VENTAS`, `DIM_HORA` | Eje X: `franja_horaria`.<br>Línea 1: `SUM(cantidad_personas_ingreso)`.<br>Línea 2: `COUNT(DISTINCT numero_ticket)`. |
 | **KPI: Ticket Promedio** | Ticket promedio en Pico vs. Valle | `FACT_VENTAS`, `DIM_HORA` | `SUM(monto_total_venta) / COUNT(DISTINCT numero_ticket)` filtrado por `tipo_horario = 'Hora Pico'` vs. `'Hora Valle'`. |
-| **KPI: Tiempos de Atención** | Espera en colas y tiempo de caja | `FACT_VENTAS`, `DIM_HORA`, `DIM_CAJA` | `AVG(tiempo_espera_cola_seg)` y `AVG(tiempo_atencion_caja_seg)`. |
-| **Ranking / Treemap** | Categorías de mayor rotación | `FACT_VENTAS`, `DIM_PRODUCTO`, `DIM_HORA` | `SUM(cantidad_unidades)` ordenado desc por `categoria` en franjas pico. |
+| **KPI: Tiempos de Atención** | Tiempo de atención en caja | `FACT_VENTAS`, `DIM_HORA`, `DIM_CAJA` | Promedio por ticket de `tiempo_atencion_caja_seg` (`AVERAGEX` sobre `numero_ticket`). |
+| **Ranking / Treemap** | Categorías de mayor rotación | `FACT_VENTAS`, `DIM_PRODUCTO`, `DIM_HORA` | `SUM(cantidad_unidades)` ordenado desc por `nombre_categoria` en franjas pico. |
 | **Tasa de Conversión (KPI)** | % de visitantes que compran | `FACT_VENTAS`, `FACT_AFLUENCIA_TIENDA` | `(COUNT(DISTINCT numero_ticket) / SUM(cantidad_personas_ingreso)) * 100`. |
 
 ---
@@ -292,7 +279,7 @@ erDiagram
     DIM_PRODUCTO ||--o{ FACT_VENTAS : incluye
     DIM_CAJA ||--o{ FACT_VENTAS : procesa
     DIM_PERSONAL ||--o{ FACT_VENTAS : atiende
-    DIM_MEDIO_PAGO ||--o{ FACT_VENTAS : paga
+    DIM_METODO_PAGO ||--o{ FACT_VENTAS : paga
     DIM_CLIENTE ||--o{ FACT_VENTAS : compra
 
     DIM_FECHA ||--o{ FACT_AFLUENCIA_TIENDA : registra
@@ -327,95 +314,82 @@ erDiagram
         int id_tienda PK
         string codigo_tienda
         string nombre_tienda
-        string formato_tienda
-        string centro_comercial
         string departamento
         string provincia
         string distrito
         int aforo_maximo
         decimal superficie_m2
-        int total_cajas_instaladas
     }
 
     DIM_PRODUCTO {
         int id_producto PK
         string sku
         string nombre_producto
-        string marca
-        boolean marca_propia
-        string categoria
-        string subcategoria
+        string nombre_marca
+        boolean es_marca_propia
+        string nombre_categoria
+        string nombre_subcategoria
         string departamento_comercial
         decimal precio_lista
     }
 
     DIM_CAJA {
         int id_caja PK
-        string codigo_caja
+        int numero_caja
         int numero_piso
-        string zona_caja
         string tipo_caja
         string estado_caja
     }
 
     DIM_PERSONAL {
         int id_empleado PK
-        string codigo_empleado
+        string dni
         string nombre_completo
         string cargo
-        string turno_programado
-        string tipo_contrato
+        date fecha_ingreso
     }
 
-    DIM_MEDIO_PAGO {
-        int id_medio_pago PK
-        string tipo_medio_pago
-        string canal_pago
-        boolean es_tarjeta_ripley
-        string emisor_financiero
+    DIM_METODO_PAGO {
+        int id_metodo_pago PK
+        string codigo_metodo
+        string tipo_metodo_pago
+        boolean aplica_comision
     }
 
     DIM_CLIENTE {
         int id_cliente PK
-        string codigo_cliente
+        string numero_documento
+        string nombre_completo
         string tipo_cliente
-        string segmento_fidelidad
-        string rango_edad
-        string genero
+        boolean es_titular_tarjeta_ripley
+        int puntos_validados
     }
 
     FACT_VENTAS {
-        bigint id_hecho_venta PK
         int id_fecha FK
         int id_hora FK
         int id_tienda FK
         int id_producto FK
         int id_caja FK
         int id_empleado FK
-        int id_medio_pago FK
+        int id_metodo_pago FK
         int id_cliente FK
-        string numero_ticket
+        int numero_ticket
         int cantidad_unidades
         decimal precio_unitario_venta
-        decimal monto_descuento
-        decimal subtotal_neto
-        decimal monto_igv
+        decimal costo_unitario_historico
+        decimal descuento_unitario
         decimal monto_total_venta
-        decimal costo_total_linea
         decimal margen_bruto
-        int tiempo_espera_cola_seg
         int tiempo_atencion_caja_seg
     }
 
     FACT_AFLUENCIA_TIENDA {
-        bigint id_hecho_afluencia PK
         int id_fecha FK
         int id_hora FK
         int id_tienda FK
         int cantidad_personas_ingreso
         int cantidad_personas_salida
         int aforo_promedio_ocupado
-        decimal porcentaje_saturacion_aforo
-        int cajas_activas_operando
     }
 ```

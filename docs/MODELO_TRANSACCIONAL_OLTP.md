@@ -577,7 +577,7 @@ Esta matriz demuestra cómo este modelo operacional previo se transforma hacia e
 | `CAJA_POS` | `DIM_CAJA` | **Enriquecimiento contextual** (Tipo de caja, piso y terminal). | Permite segmentar el rendimiento entre cajas tradicionales y *Self-Checkout*. |
 | `EMPLEADO`, `ROL_EMPLEADO` | `DIM_PERSONAL` | **Fusión de perfil y datos personales**. | Evalúa la productividad y velocidad de atención por cajero. |
 | `CLIENTE`, `TIPO_CLIENTE` | `DIM_CLIENTE` | **Filtrado y atributos de segmentación**. | Aislar el comportamiento de compra de clientes con Tarjeta Ripley. |
-| `METODO_PAGO` | `DIM_MEDIO_PAGO` | **Copia directa dimensional**. | Cruzar la venta en hora pico contra el medio de cobro utilizado. |
+| `METODO_PAGO` | `DIM_METODO_PAGO` | **Copia directa dimensional**. | Cruzar la venta en hora pico contra el medio de cobro utilizado. |
 | `COMPROBANTE_PAGO.fecha_hora_emision` | `DIM_FECHA` y `DIM_HORA` | **Descomposición de timestamp**. | Permite agrupar por franja horaria (`Es_Hora_Pico`), turno, día de semana y mes. |
 | `COMPROBANTE_PAGO` (Cabecera) + `DETALLE_COMPROBANTE` (Líneas) | `FACT_VENTAS` | **Fusión a nivel de grano atómico**. | Cada fila de `DETALLE_COMPROBANTE` se une con las métricas de tiempo de su cabecera para medir ingresos, costos y segundos de espera. |
 | `LOG_AFLUENCIA_IOT` + `DISPOSITIVO_SENSOR` + `ZONA_TIENDA` | `FACT_AFLUENCIA_TIENDA` | **Agregación periódica horaria**. | Los registros cada 5 minutos de sensores se consolidan por hora y tienda para habilitar el *Drill-Across* con las ventas de esa misma hora. |

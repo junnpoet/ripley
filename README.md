@@ -19,6 +19,7 @@ El repositorio integra tanto la **base de datos operacional (OLTP)** en 3NF como
 │   ├── PROYECT.md               # Alcance del negocio, problemática y KPIs
 │   ├── MODELO_TRANSACCIONAL_OLTP.md # Modelo relacional 3NF de fuentes operativas
 │   ├── ANALISIS_DIMENSIONAL.md  # Modelo dimensional Kimball (Constelación de Hechos)
+│   ├── PROCESO_ETL.md           # Guía y evidencia del proceso ETL en Power BI Web
 │   ├── erd_oltp.mmd             # Diagrama ERD relacional OLTP (Mermaid Crow's Foot)
 │   ├── erd_oltp.png             # Imagen renderizada en alta resolución del ERD OLTP
 │   ├── erd_dw.mmd               # Diagrama ERD dimensional DW (Mermaid Crow's Foot)
