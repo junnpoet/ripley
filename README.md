@@ -20,10 +20,19 @@ El repositorio integra tanto la **base de datos operacional (OLTP)** en 3NF como
 │   ├── MODELO_TRANSACCIONAL_OLTP.md # Modelo relacional 3NF de fuentes operativas
 │   ├── ANALISIS_DIMENSIONAL.md  # Modelo dimensional Kimball (Constelación de Hechos)
 │   ├── PROCESO_ETL.md           # Guía y evidencia del proceso ETL en Power BI Web
+│   ├── DISENO_DASHBOARD_DAX.md  # Diseño de 3 páginas, trazabilidad por pregunta y catálogo DAX
+│   ├── ARQUITECTURA_BIG_DATA_RIPLEY.md # Propuesta de arquitectura Big Data escalable
 │   ├── erd_oltp.mmd             # Diagrama ERD relacional OLTP (Mermaid Crow's Foot)
 │   ├── erd_oltp.png             # Imagen renderizada en alta resolución del ERD OLTP
 │   ├── erd_dw.mmd               # Diagrama ERD dimensional DW (Mermaid Crow's Foot)
 │   └── erd_dw.png               # Imagen renderizada del modelo dimensional DW
+├── dashboard/                   # Recursos visuales, tema JSON y exportación del Dashboard Power BI
+│   ├── ripley_theme.json        # Tema corporativo Ripley (paleta 3 colores y formato limpio)
+│   ├── bg_01_resumen_ejecutivo.png   # Lienzo maquetado 16:9 - Página 1
+│   ├── bg_02_operacion_cajas.png     # Lienzo maquetado 16:9 - Página 2
+│   ├── bg_03_desempeno_comercial.png # Lienzo maquetado 16:9 - Página 3
+│   ├── icons/                   # Íconos minimalistas de navegación (Resumen, Cajas, Comercial)
+│   └── Ripley_IN_Dashboard.pdf  # Exportación final de las 3 páginas del dashboard
 ├── database/
 │   ├── oltp/
 │   │   └── 01_schema.sql        # DDL de creación de las 24 tablas operativas en 3NF
@@ -147,3 +156,15 @@ make dw-export
 * **Base OLTP:** `ripley_oltp`
 * **Base DW:** `ripley_dw`
 * **Superusuario:** `root` / **Contraseña:** `rootpassword`
+
+---
+
+## 5. Dashboard Analítico y Medidas DAX (Power BI Service)
+
+El informe ejecutivo está implementado en **Power BI Service (Fabric)** sobre el modelo semántico `Ripley_IN`, organizado en **3 páginas** que respetan las reglas de filtrado de la Constelación de Hechos (`docs/DISENO_DASHBOARD_DAX.md` y exportación final en `dashboard/Ripley_IN_Dashboard.pdf`):
+
+1. **Resumen Ejecutivo:** 5 tarjetas KPI (`Ventas Netas`, `Total Visitantes`, `Tasa de Conversión %`, `Atención Prom. Caja` y `Oportunidad Perdida en Pico`), gráfico combinado *Visitantes vs. Compras Efectivas por Hora*, participación por sede, mapa de calor *Día × Franja Horaria* y 3 tarjetas dinámicas de hallazgos (*Sede Líder*, *Franja Crítica*, *Categoría Top*).
+2. **Operación en Cajas:** 4 tarjetas KPI (`Atención Hora Pico`, `Atención Hora Valle`, `Factor de Congestión` y `Saturación Prom. de Aforo`), evolución horaria con meta de `180 s`, dispersión *Saturación vs. Conversión*, carga por turno (*Laborable vs. Fin de Semana*) y tabla operativa por sede y horario.
+3. **Desempeño Comercial:** 5 tarjetas KPI (`Margen Bruto`, `Margen Bruto %`, `Ticket Promedio`, `Unidades por Ticket` y `% Ventas Tarjeta Ripley`), ventas por departamento desglosables por categoría/subcategoría, evolución diaria de julio 2026, Top 10 marcas (*Marca Propia vs. Externa*) y facturación por medio de pago.
+
+* **Catálogo DAX (`_Medidas`):** 34 medidas organizadas en 5 carpetas (*Ventas y Rentabilidad*, *Afluencia y Capacidad*, *Conversión y Oportunidad*, *Operación en Cajas* y *Hallazgos Ejecutivos*), incluyendo agregación por ticket único (`AVERAGEX` sobre `numero_ticket`) y saturación por sede (`AVERAGEX` sobre `DIM_TIENDA`).
